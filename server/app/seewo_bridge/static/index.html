@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>希沃亲情留言 · 桥接面板</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">希</span>
+      <div>
+        <h1>希沃亲情留言</h1>
+        <p class="brand-sub">桥接面板 · <span id="version"></span></p>
+      </div>
+    </div>
+    <div class="connection">
+      <input id="accessKey" type="password" placeholder="访问密钥（ACCESS_KEY）" autocomplete="off" spellcheck="false">
+      <button id="connect" class="btn primary" type="button">连接</button>
+      <button id="disconnect" class="btn" type="button" hidden>断开</button>
+      <button id="settingsButton" class="btn icon" type="button" title="设置" aria-label="设置" hidden>⚙ 设置</button>
+    </div>
+  </header>
+
+  <main id="main" hidden>
+    <section class="pane chat-pane" aria-label="聊天区">
+      <div class="pane-head">
+        <div class="pane-title"><h2>聊天区</h2><span id="messagesMeta" class="muted"></span></div>
+        <label class="toggle"><input type="checkbox" id="showContent" checked><span>显示正文</span></label>
+      </div>
+      <div id="chatScroll" class="chat-scroll">
+        <button id="moreButton" class="btn ghost more" type="button">加载更早的留言</button>
+        <ul id="messages" class="messages"></ul>
+      </div>
+      <div class="pane-foot"><span class="muted">正文默认显示；取消「显示正文」后只读取元数据。</span></div>
+    </section>
+
+    <aside class="side">
+      <section class="pane status-pane" aria-label="状态显示">
+        <div class="pane-head">
+          <h2>状态显示</h2>
+          <span id="stateBadge" class="badge">—</span>
+        </div>
+        <div class="pane-body">
+          <p id="stateText" class="state-line"></p>
+          <div id="reloginHint" class="hint warn" hidden>
+            登录态已失效。请在这台电脑的微信里打开「希沃云班」小程序完成换证，登录器会自动把新会话同步过来。
+          </div>
+          <dl class="facts">
+            <div class="fact"><dt>孩子姓名</dt><dd id="childName">—</dd></div>
+            <div class="fact wide"><dt>孩子 UID</dt><dd id="childUid">—</dd></div>
+            <div class="fact"><dt>最近同步</dt><dd id="syncedAt">—</dd></div>
+            <div class="fact"><dt>最近成功检查</dt><dd id="lastOkAt">—</dd></div>
+            <div class="fact"><dt>下次检查</dt><dd id="nextProbeAt">—</dd></div>
+            <div class="fact"><dt>Cookie 预计过期</dt><dd id="cookieExpiresAt">—</dd></div>
+            <div class="fact wide"><dt>登录器最近联系</dt><dd id="toolContactAt">—</dd></div>
+          </dl>
+          <div id="lastError" class="hint warn" hidden></div>
+          <div class="row actions">
+            <button id="probeButton" class="btn" type="button">立即检查会话</button>
+            <button id="refreshButton" class="btn" type="button">刷新留言</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="sendCard" class="pane send-pane" aria-label="发送框" hidden>
+        <div class="pane-head">
+          <h2>发送框</h2>
+          <span id="emojiPreviewLabel" class="muted">1 · OK</span>
+        </div>
+        <div class="pane-body">
+          <div class="compose">
+            <img id="emojiPreview" src="/emoji/1.png" alt="当前选中的内置表情">
+            <textarea id="sendText" rows="3" maxlength="200" placeholder="写点什么…（最多 200 字；发送贺卡时也作为贺卡正文）"></textarea>
+          </div>
+          <div class="row wrap send-actions">
+            <button id="sendTextButton" class="btn primary" type="button">发送文字</button>
+            <button id="aiGenerateButton" class="btn accent" type="button">AI 生成回复</button>
+            <button id="sendEmojiButton" class="btn" type="button">发送表情</button>
+            <label class="select-label">表情 <select id="emojiId"></select></label>
+          </div>
+          <details class="emoji-drawer">
+            <summary>内置表情 · 点击选择（24 个）</summary>
+            <div id="emojiPicker" class="emoji-grid" aria-label="内置表情（点击选择）"></div>
+          </details>
+          <div class="row wrap send-actions">
+            <input id="imageFile" class="file" type="file" accept="image/png,image/jpeg">
+            <button id="sendImageButton" class="btn" type="button">发送图片</button>
+            <button id="sendCardButton" class="btn" type="button">发送贺卡</button>
+          </div>
+          <p id="sendResult" class="hint"></p>
+          <p class="hint">发送前会再确认一次；对方在班牌和微信里都能看到。</p>
+        </div>
+      </section>
+
+      <section id="sendOffCard" class="pane" hidden>
+        <div class="pane-head"><h2>发送已关闭</h2></div>
+        <div class="pane-body"><p class="hint">服务端未开启发送（ALLOW_SEND=false）。当前只能查看留言。</p></div>
+      </section>
+    </aside>
+  </main>
+
+  <div id="settingsBackdrop" class="backdrop" hidden></div>
+  <aside id="settingsPanel" class="drawer" aria-label="设置" hidden>
+    <div class="drawer-head">
+      <div><h2>设置</h2><p class="muted">AI 与 OneBot v11 集成</p></div>
+      <button id="settingsClose" class="btn icon" type="button" aria-label="关闭设置">✕</button>
+    </div>
+    <div class="drawer-body">
+      <section class="card" aria-label="AI 设置">
+        <div class="row"><h2>AI 设置</h2><span id="aiBadge" class="badge">未启用</span></div>
+        <p class="hint">配置一个 OpenAI 兼容的大模型，用于「AI 生成回复」；生成后仍由你确认才发送。密钥加密保存在服务端数据目录，界面永不回显。</p>
+        <div class="settings-grid">
+          <label>启用 <input type="checkbox" id="aiEnabled"></label>
+          <label>Base URL <input id="aiBaseUrl" type="url" placeholder="https://api.openai.com/v1" autocomplete="off" spellcheck="false"></label>
+          <label>模型 <input id="aiModel" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false"></label>
+          <label>API Key <input id="aiApiKey" type="password" placeholder="留空表示不修改" autocomplete="off"></label>
+          <label class="wide">系统提示词 <textarea id="aiSystemPrompt" rows="2" maxlength="2000"></textarea></label>
+        </div>
+        <div class="row wrap actions">
+          <button id="aiSaveButton" class="btn primary" type="button">保存 AI 设置</button>
+          <button id="aiTestButton" class="btn" type="button">测试连接</button>
+          <span id="aiStatus" class="muted"></span>
+        </div>
+        <p class="hint">本服务同时对外提供 OpenAI 兼容接口：<code>/v1/models</code>、<code>/v1/chat/completions</code>，<code>api_key</code> 用本机 ACCESS_KEY。</p>
+      </section>
+
+      <section class="card" aria-label="OneBot 设置">
+        <div class="row"><h2>OneBot v11 设置</h2><span id="onebotBadge" class="badge">未启用</span></div>
+        <p class="hint">对接已有的 OneBot v11 HTTP API，或把留言作为 OneBot v11 事件上报给 AstrBot 的 aiocqhttp 适配器。Token 加密保存，界面永不回显。</p>
+        <div class="settings-grid">
+          <label>启用 <input type="checkbox" id="onebotEnabled"></label>
+          <label>对接方式 <select id="onebotMode">
+            <option value="http_api">OneBot v11 HTTP API</option>
+            <option value="astrbot">AstrBot（aiocqhttp 事件上报）</option>
+            <option value="ws_client">AstrBot OneBot 反向 WebSocket（桥主动连接）</option>
+          </select></label>
+          <label>API 地址 <input id="onebotApiUrl" type="url" placeholder="http://127.0.0.1:3000" autocomplete="off" spellcheck="false"></label>
+          <label>Access Token <input id="onebotToken" type="password" placeholder="留空表示不修改" autocomplete="off"></label>
+          <label id="onebotUserIdLabel">上报目标 user_id <input id="onebotUserId" placeholder="QQ 号 / 用户 ID" autocomplete="off" spellcheck="false"></label>
+          <label class="wide check"><input type="checkbox" id="onebotReportEnabled"> 允许「立即上报最新留言」（手动点击才触发）</label>
+        </div>
+        <div id="astrbotFields" class="astrbot-fields" hidden>
+          <p id="onebotModeHint" class="hint">AstrBot 模式：API 地址填反向 WS 适配器的 HTTP 端点（本机 <code>http://127.0.0.1:6199</code>）；「测试连接」只发一个 lifecycle 元事件，不会触发大模型或发消息。</p>
+          <div class="settings-grid">
+            <label>Self ID（X-Self-ID）<input id="onebotSelfId" placeholder="留空自动生成" autocomplete="off" spellcheck="false"></label>
+            <label>事件 user_id（虚拟发送者）<input id="onebotEventUserId" placeholder="留空自动生成" autocomplete="off" spellcheck="false"></label>
+          </div>
+        </div>
+        <div class="row wrap actions">
+          <button id="onebotSaveButton" class="btn primary" type="button">保存 OneBot 设置</button>
+          <button id="onebotTestButton" class="btn" type="button">测试连接</button>
+          <button id="onebotReportButton" class="btn" type="button">立即上报最新留言</button>
+          <span id="onebotStatus" class="muted"></span>
+        </div>
+        <p class="hint">本服务也提供标准 OneBot v11 端点：<code>/get_status</code>、<code>/get_login_info</code>、<code>/get_friend_list</code>、<code>/send_msg</code> 等，<code>access_token</code> 用 ACCESS_KEY。</p>
+      </section>
+    </div>
+  </aside>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

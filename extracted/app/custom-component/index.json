@@ -1,0 +1,1 @@
+{"component":true,"usingComponents":{"lottie-container":"./components/lottie-container/index","rich-editor":"./components/rich-editor/index","textarea-content":"./components/textarea-content/index","textarea-wrapper":"./components/textarea-wrapper/index","input-content":"./components/input-content/index","inline-video":"./components/inline-video/index"}}

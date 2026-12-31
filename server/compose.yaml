@@ -1,0 +1,42 @@
+name: seewo-bridge
+
+services:
+  seewo-bridge:
+    build:
+      context: .
+      args:
+        BASE_IMAGE: ${BASE_IMAGE:-python:3.12-slim}
+    image: seewo-bridge:local
+    container_name: seewo-bridge
+    init: true
+    restart: unless-stopped
+    ports:
+      # Bind: "0.0.0.0" so the Windows PC and other LAN devices can reach it;
+      # set BIND=127.0.0.1 in .env for a single-machine setup.
+      - "${BIND:-0.0.0.0}:${PORT:-8787}:8080"
+    environment:
+      ACCESS_KEY: ${ACCESS_KEY:?copy server/.env.example to server/.env and set ACCESS_KEY}
+      ALLOW_SEND: ${ALLOW_SEND:-false}
+      PROBE_INTERVAL: ${PROBE_INTERVAL:-600}
+      # Optional: base64 of 16+ random bytes. When empty, a key is generated once
+      # inside the data volume.
+      SESSION_KEY: ${SESSION_KEY:-}
+      # Optional seeds for the AI / OneBot settings shown in the web panel;
+      # once saved there, the encrypted data/settings.seal is authoritative.
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      ONEBOT_API_URL: ${ONEBOT_API_URL:-}
+      ONEBOT_ACCESS_TOKEN: ${ONEBOT_ACCESS_TOKEN:-}
+    volumes:
+      # Persistent state stays next to the compose file, i.e. on whichever volume
+      # the directory where docker compose runs).
+      # The container runs as UID 10001, so data/ must be owned by 10001.
+      - ./data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

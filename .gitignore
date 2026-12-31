@@ -1,0 +1,16 @@
+# 运行时与密钥
+server/.env
+server/data/
+__pycache__/
+*.pyc
+*.pyo
+
+# 登录器 / 值守运行产物
+watchdog/state.json
+watchdog/report.md
+watchdog/.lock
+assets/autotest-report.md
+
+# 本地工具
+.venv/
+*.log

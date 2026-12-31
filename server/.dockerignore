@@ -1,0 +1,5 @@
+# Only the application and the Dockerfile are needed inside the image.
+*
+!Dockerfile
+!app/
+!app/**
