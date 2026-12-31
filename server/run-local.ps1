@@ -53,6 +53,9 @@ function Test-Python([string]$Candidate) {
 }
 
 function Find-Python {
+    # Bundled runtime shipped by the Windows installer: <server>\python\python.exe
+    $bundled = Join-Path $PSScriptRoot 'python\python.exe'
+    if (Test-Path -LiteralPath $bundled) { return $bundled }
     $onPath = Get-Command python -ErrorAction SilentlyContinue
     if ($onPath -and $onPath.Source -notmatch 'WindowsApps' -and (Test-Python $onPath.Source)) { return $onPath.Source }
     $embedded = Join-Path $pythonHome 'python.exe'

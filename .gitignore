@@ -14,3 +14,8 @@ assets/autotest-report.md
 # 本地工具
 .venv/
 *.log
+
+# Windows 安装器构建产物（payload 由 build-installer.ps1 生成）
+installer/payload/
+installer/dist/
+dist/
