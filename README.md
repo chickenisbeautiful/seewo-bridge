@@ -10,17 +10,13 @@
 
 ## 一句话部署
 
-**Docker（Linux / NAS / 有 Docker 的 Windows，复制即用）：**
+把下面这段话复制发给你的 AI Agent（需要能执行本机命令，如 OpenCode / Claude Code 等），它会按仓库文档完成部署、验证并汇报访问信息：
 
-```bash
-docker run -d --name seewo-bridge --restart unless-stopped -p 8787:8080 -v seewo-bridge-data:/data -e ACCESS_KEY=换成16位以上随机密钥 -e ALLOW_SEND=false ghcr.io/chickenisbeautiful/seewo-bridge:latest
+```text
+请阅读并按照 https://github.com/chickenisbeautiful/seewo-bridge 的 README 帮我在本机部署 seewo-bridge（希沃云班亲情留言桥接）：优先使用 Docker 镜像 ghcr.io/chickenisbeautiful/seewo-bridge:1.0.0（拉取失败则从该仓库 Releases 下载 seewo-bridge-1.0.0-docker.tar.gz 并执行 docker load -i），用容器名 seewo-bridge、端口 8787:8080、数据卷 seewo-bridge-data:/data 启动，随机生成至少 16 位的 ACCESS_KEY，ALLOW_SEND 先设为 false；等待 http://127.0.0.1:8787/healthz 返回 200 后用该密钥验证 /api/status，最后把面板地址、ACCESS_KEY、查看日志的命令以及下一步操作（Windows 上安装 SeewoBridge-Setup-1.0.0.exe 登录器并在微信里登录希沃云班小程序）告诉我。如果你运行在 Windows 且本机没有 Docker，则直接下载 Release 中的 SeewoBridge-Setup-1.0.0.exe，用 /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER 静默安装，确认 http://127.0.0.1:8787/healthz 返回 200 并告诉我如何打开面板。
 ```
 
-> 国内网络可把镜像换成 `ghcr.io` 不通时的离线包：到 [Releases](https://github.com/chickenisbeautiful/seewo-bridge/releases) 下载 `seewo-bridge-1.0.0-docker.tar.gz`，执行 `docker load -i seewo-bridge-1.0.0-docker.tar.gz` 后使用镜像 `ghcr.io/chickenisbeautiful/seewo-bridge:1.0.0`。记得把 `ACCESS_KEY=` 后面换成自己的密钥（至少 16 位、无空格）。
-
-**Windows 电脑（一键安装，无需 Docker / Python / 管理员权限）：**
-
-下载并双击 [SeewoBridge-Setup-1.0.0.exe](https://github.com/chickenisbeautiful/seewo-bridge/releases/download/v1.0.0/SeewoBridge-Setup-1.0.0.exe)，一路「下一步」即可。
+> 手动部署（Docker 命令、Windows 安装包步骤）见下方「快速开始」。
 
 ## 快速开始
 
